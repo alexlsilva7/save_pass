@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:save_pass/src/controller/profile_controller.dart';
 import 'package:save_pass/src/controller/sqlite_password_controller.dart';
 import 'package:save_pass/src/view/home/password_list_tile.dart';
 import 'package:save_pass/src/view/home/search_text_field.dart';
@@ -32,65 +33,120 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget header(BuildContext context) {
-    return SizedBox(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.black900,
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(8),
-                  ),
-                ),
-                width: 48,
-                height: 48,
-                child: Center(
-                  child: Text(
-                    "AL",
-                    style: AppTextStyle.headline6
-                        .copyWith(color: AppColors.primary),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text: 'Olá, ',
-                      style: AppTextStyle.headline5,
-                      children: [
-                        TextSpan(
-                            text: 'Alex Lopes', style: AppTextStyle.headline4),
-                      ],
-                    ),
-                  ),
-                  Text('Sinta-se seguro aqui', style: AppTextStyle.subtitle2),
-                ],
-              ),
-            ],
-          ),
-          Container(
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.white),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            width: 48,
-            height: 48,
-            child: IconButton(
-              icon: const Icon(Icons.add, color: AppColors.white),
-              onPressed: () {
-                Navigator.pushNamed(context, '/new_password');
-              },
-            ),
-          ),
-        ],
+  /// Iniciais do nome (até duas letras) exibidas no avatar.
+  String _initials(String name) {
+    final parts =
+        name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+
+  void _openProfile(BuildContext context) {
+    Navigator.pushNamed(context, '/profile');
+  }
+
+  Widget _headerButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+    Key? key,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.white),
+        borderRadius: BorderRadius.circular(8),
       ),
+      width: 48,
+      height: 48,
+      child: IconButton(
+        key: key,
+        tooltip: tooltip,
+        icon: Icon(icon, color: AppColors.white),
+        onPressed: onPressed,
+      ),
+    );
+  }
+
+  Widget header(BuildContext context) {
+    final profile = context.watch<ProfileController>().profile;
+    final name = profile?.username;
+    final hasName = name != null && name.isNotEmpty;
+
+    return Row(
+      children: [
+        Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => _openProfile(context),
+            child: Row(
+              children: [
+                Container(
+                  decoration: const BoxDecoration(
+                    color: AppColors.black900,
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                  ),
+                  width: 48,
+                  height: 48,
+                  child: Center(
+                    child: hasName
+                        ? Text(
+                            _initials(name),
+                            style: AppTextStyle.headline6
+                                .copyWith(color: AppColors.accent),
+                          )
+                        : const Icon(Icons.person, color: AppColors.accent),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          text: 'Olá, ',
+                          style: AppTextStyle.headline5,
+                          children: [
+                            TextSpan(
+                              text: hasName ? name : 'visitante',
+                              style: AppTextStyle.headline4,
+                            ),
+                          ],
+                        ),
+                        key: const Key('home_greeting'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        hasName
+                            ? 'Sinta-se seguro aqui'
+                            : 'Toque para criar seu perfil',
+                        style: AppTextStyle.subtitle2,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _headerButton(
+          key: const Key('home_profile_button'),
+          icon: Icons.person_outline,
+          tooltip: 'Meu perfil',
+          onPressed: () => _openProfile(context),
+        ),
+        const SizedBox(width: 8),
+        _headerButton(
+          icon: Icons.add,
+          tooltip: 'Nova senha',
+          onPressed: () => Navigator.pushNamed(context, '/new_password'),
+        ),
+      ],
     );
   }
 

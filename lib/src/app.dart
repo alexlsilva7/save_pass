@@ -1,11 +1,13 @@
 import 'package:device_preview_screenshot/device_preview_screenshot.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:save_pass/src/controller/profile_controller.dart';
 import 'package:save_pass/src/controller/sqlite_password_controller.dart';
 import 'package:save_pass/src/model/password_model.dart';
 import 'package:save_pass/src/view/home/home_page.dart';
 import 'package:save_pass/src/view/login/login_page.dart';
 import 'package:save_pass/src/view/new_password_page/new_password_page.dart';
+import 'package:save_pass/src/view/profile/profile_page.dart';
 import 'package:save_pass/src/view/splash/splash_page.dart';
 import 'package:save_pass/ui/theme.dart';
 
@@ -28,12 +30,14 @@ class App extends StatelessWidget {
             ChangeNotifierProvider(
               create: (context) => SQlitePasswordController(),
             ),
+            ChangeNotifierProvider(
+              create: (context) => ProfileController(),
+            ),
           ],
           builder: (context, _) {
             return MaterialApp(
               title: 'Save Pass',
               debugShowCheckedModeBanner: false,
-              useInheritedMediaQuery: true,
               locale: DevicePreview.locale(context),
               builder: DevicePreview.appBuilder,
               theme: AppTheme.dark,
@@ -51,6 +55,10 @@ class App extends StatelessWidget {
                             ? settings.arguments as PasswordModel
                             : null,
                       ),
+                    );
+                  case '/profile':
+                    return MaterialPageRoute(
+                      builder: (context) => const ProfilePage(),
                     );
                   case '/login':
                     return MaterialPageRoute(

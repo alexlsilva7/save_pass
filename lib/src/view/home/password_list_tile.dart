@@ -7,25 +7,31 @@ import 'package:save_pass/ui/text_styles.dart';
 import 'package:provider/provider.dart';
 
 class PasswordListTile extends StatefulWidget {
-  PasswordListTile({super.key, required this.passwordService});
+  const PasswordListTile({super.key, required this.passwordService});
 
-  PasswordModel passwordService;
+  final PasswordModel passwordService;
   @override
   State<PasswordListTile> createState() => _PasswordListTileState();
 }
 
 class _PasswordListTileState extends State<PasswordListTile> {
   bool isPasswordVisible = false;
-  late final String username;
-  late final String password;
-  late final String service;
+  late PasswordModel _passwordService;
+
+  String get username => _passwordService.username;
+  String get password => _passwordService.password;
+  String get service => _passwordService.serviceName;
 
   @override
   void initState() {
-    username = widget.passwordService.username;
-    password = widget.passwordService.password;
-    service = widget.passwordService.serviceName;
+    _passwordService = widget.passwordService;
     super.initState();
+  }
+
+  @override
+  void didUpdateWidget(covariant PasswordListTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _passwordService = widget.passwordService;
   }
 
   @override
@@ -38,22 +44,18 @@ class _PasswordListTileState extends State<PasswordListTile> {
           leadingActions: [
             SwipeAction(
               title: 'Edit',
-              color: Colors.amber,
+              color: AppColors.secondary,
               onTap: (handler) async {
                 await handler(false); // To close the cell
-                Navigator.pushNamed(context, '/new_password',
-                        arguments: widget.passwordService)
-                    .then((value) {
-                  if (value != null) {
-                    final newPassword = value as PasswordModel;
-                    setState(() {
-                      username = newPassword.username;
-                      password = newPassword.password;
-                      service = newPassword.serviceName;
-                      widget.passwordService = newPassword;
-                    });
-                  }
-                });
+                if (!context.mounted) return;
+                final value = await Navigator.pushNamed(
+                  context,
+                  '/new_password',
+                  arguments: _passwordService,
+                );
+                if (value != null && mounted) {
+                  setState(() => _passwordService = value as PasswordModel);
+                }
               },
             ),
           ],
@@ -62,10 +64,10 @@ class _PasswordListTileState extends State<PasswordListTile> {
               title: 'Delete',
               onTap: (CompletionHandler handler) async {
                 await handler(true);
+                if (!context.mounted) return;
                 context
                     .read<SQlitePasswordController>()
-                    .deletePassword(widget.passwordService);
-                setState(() {});
+                    .deletePassword(_passwordService);
               },
               color: AppColors.red,
               backgroundRadius: 5,
@@ -81,7 +83,7 @@ class _PasswordListTileState extends State<PasswordListTile> {
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
                       colors: [
-                        AppColors.primary.withOpacity(0.2),
+                        AppColors.primary.withValues(alpha: 0.25),
                         AppColors.black800,
                       ],
                     )
@@ -95,7 +97,7 @@ class _PasswordListTileState extends State<PasswordListTile> {
                 icon: Icon(
                   isPasswordVisible ? Icons.visibility : Icons.visibility_off,
                   color:
-                      isPasswordVisible ? AppColors.primary : AppColors.gray500,
+                      isPasswordVisible ? AppColors.accent : AppColors.gray500,
                 ),
                 onPressed: () {
                   setState(() {
@@ -115,7 +117,7 @@ class _PasswordListTileState extends State<PasswordListTile> {
               subtitle: AnimatedDefaultTextStyle(
                 style: AppTextStyle.subtitle2.copyWith(
                   color:
-                      isPasswordVisible ? AppColors.primary : AppColors.gray500,
+                      isPasswordVisible ? AppColors.accent : AppColors.gray500,
                   fontSize: isPasswordVisible ? 16 : 14,
                 ),
                 duration: const Duration(milliseconds: 300),

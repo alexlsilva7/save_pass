@@ -10,146 +10,77 @@ class AppTheme {
   /// Dark `ThemeData` for App UI.
   static ThemeData get dark {
     return ThemeData(
+      brightness: Brightness.dark,
+      colorScheme: const ColorScheme.dark(
+        primary: AppColors.primary,
+        onPrimary: AppColors.white,
+        secondary: AppColors.secondary,
+        onSecondary: AppColors.black900,
+        error: AppColors.red,
+        surface: AppColors.black900,
+        onSurface: AppColors.white,
+      ),
       primaryColor: AppColors.primary,
       scaffoldBackgroundColor: AppColors.black900,
       appBarTheme: _appBarTheme,
       elevatedButtonTheme: _elevatedButtonTheme,
       outlinedButtonTheme: _outlinedButtonTheme,
       textTheme: _textTheme,
-      dialogBackgroundColor: AppColors.black900,
       dialogTheme: _dialogTheme,
       tooltipTheme: _tooltipTheme,
       bottomSheetTheme: _bottomSheetTheme,
       tabBarTheme: _tabBarTheme,
       dividerTheme: _dividerTheme,
+      snackBarTheme: _snackBarTheme,
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: AppColors.accent,
+        selectionHandleColor: AppColors.accent,
+      ),
       useMaterial3: true,
     );
   }
 
   /// `ThemeData` for App UI for small screens.
   static ThemeData get small {
-    return dark.copyWith(textTheme: _smallTextTheme);
+    return dark.copyWith(textTheme: _scaledTextTheme(_smallTextScaleFactor));
   }
 
   /// `ThemeData` for App UI for medium screens.
   static ThemeData get medium {
-    return dark.copyWith(textTheme: _smallTextTheme);
+    return dark.copyWith(textTheme: _scaledTextTheme(_smallTextScaleFactor));
   }
 
   /// `ThemeData` for App UI for large screens.
   static ThemeData get large {
-    return dark.copyWith(textTheme: _largeTextTheme);
+    return dark.copyWith(textTheme: _scaledTextTheme(_largeTextScaleFactor));
   }
 
-  static TextTheme get _textTheme {
-    return TextTheme(
-      headline1: AppTextStyle.headline1,
-      headline2: AppTextStyle.headline2,
-      headline3: AppTextStyle.headline3,
-      headline4: AppTextStyle.headline4,
-      headline5: AppTextStyle.headline5,
-      headline6: AppTextStyle.headline6,
-      subtitle1: AppTextStyle.subtitle1,
-      subtitle2: AppTextStyle.subtitle2,
-      bodyText1: AppTextStyle.bodyText1,
-      bodyText2: AppTextStyle.bodyText2,
-      caption: AppTextStyle.caption,
-      overline: AppTextStyle.overline,
-      button: AppTextStyle.button,
-    );
-  }
+  static TextTheme get _textTheme => _scaledTextTheme(1);
 
-  static TextTheme get _smallTextTheme {
+  static TextTheme _scaledTextTheme(double factor) {
+    TextStyle scale(TextStyle style) =>
+        style.copyWith(fontSize: style.fontSize! * factor);
     return TextTheme(
-      headline1: AppTextStyle.headline1.copyWith(
-        fontSize: _textTheme.headline1!.fontSize! * _smallTextScaleFactor,
-      ),
-      headline2: AppTextStyle.headline2.copyWith(
-        fontSize: _textTheme.headline2!.fontSize! * _smallTextScaleFactor,
-      ),
-      headline3: AppTextStyle.headline3.copyWith(
-        fontSize: _textTheme.headline3!.fontSize! * _smallTextScaleFactor,
-      ),
-      headline4: AppTextStyle.headline4.copyWith(
-        fontSize: _textTheme.headline4!.fontSize! * _smallTextScaleFactor,
-      ),
-      headline5: AppTextStyle.headline5.copyWith(
-        fontSize: _textTheme.headline5!.fontSize! * _smallTextScaleFactor,
-      ),
-      headline6: AppTextStyle.headline6.copyWith(
-        fontSize: _textTheme.headline6!.fontSize! * _smallTextScaleFactor,
-      ),
-      subtitle1: AppTextStyle.subtitle1.copyWith(
-        fontSize: _textTheme.subtitle1!.fontSize! * _smallTextScaleFactor,
-      ),
-      subtitle2: AppTextStyle.subtitle2.copyWith(
-        fontSize: _textTheme.subtitle2!.fontSize! * _smallTextScaleFactor,
-      ),
-      bodyText1: AppTextStyle.bodyText1.copyWith(
-        fontSize: _textTheme.bodyText1!.fontSize! * _smallTextScaleFactor,
-      ),
-      bodyText2: AppTextStyle.bodyText2.copyWith(
-        fontSize: _textTheme.bodyText2!.fontSize! * _smallTextScaleFactor,
-      ),
-      caption: AppTextStyle.caption.copyWith(
-        fontSize: _textTheme.caption!.fontSize! * _smallTextScaleFactor,
-      ),
-      overline: AppTextStyle.overline.copyWith(
-        fontSize: _textTheme.overline!.fontSize! * _smallTextScaleFactor,
-      ),
-      button: AppTextStyle.button.copyWith(
-        fontSize: _textTheme.button!.fontSize! * _smallTextScaleFactor,
-      ),
-    );
-  }
-
-  static TextTheme get _largeTextTheme {
-    return TextTheme(
-      headline1: AppTextStyle.headline1.copyWith(
-        fontSize: _textTheme.headline1!.fontSize! * _largeTextScaleFactor,
-      ),
-      headline2: AppTextStyle.headline2.copyWith(
-        fontSize: _textTheme.headline2!.fontSize! * _largeTextScaleFactor,
-      ),
-      headline3: AppTextStyle.headline3.copyWith(
-        fontSize: _textTheme.headline3!.fontSize! * _largeTextScaleFactor,
-      ),
-      headline4: AppTextStyle.headline4.copyWith(
-        fontSize: _textTheme.headline4!.fontSize! * _largeTextScaleFactor,
-      ),
-      headline5: AppTextStyle.headline5.copyWith(
-        fontSize: _textTheme.headline5!.fontSize! * _largeTextScaleFactor,
-      ),
-      headline6: AppTextStyle.headline6.copyWith(
-        fontSize: _textTheme.headline6!.fontSize! * _largeTextScaleFactor,
-      ),
-      subtitle1: AppTextStyle.subtitle1.copyWith(
-        fontSize: _textTheme.subtitle1!.fontSize! * _largeTextScaleFactor,
-      ),
-      subtitle2: AppTextStyle.subtitle2.copyWith(
-        fontSize: _textTheme.subtitle2!.fontSize! * _largeTextScaleFactor,
-      ),
-      bodyText1: AppTextStyle.bodyText1.copyWith(
-        fontSize: _textTheme.bodyText1!.fontSize! * _largeTextScaleFactor,
-      ),
-      bodyText2: AppTextStyle.bodyText2.copyWith(
-        fontSize: _textTheme.bodyText2!.fontSize! * _largeTextScaleFactor,
-      ),
-      caption: AppTextStyle.caption.copyWith(
-        fontSize: _textTheme.caption!.fontSize! * _largeTextScaleFactor,
-      ),
-      overline: AppTextStyle.overline.copyWith(
-        fontSize: _textTheme.overline!.fontSize! * _largeTextScaleFactor,
-      ),
-      button: AppTextStyle.button.copyWith(
-        fontSize: _textTheme.button!.fontSize! * _largeTextScaleFactor,
-      ),
+      displayLarge: scale(AppTextStyle.headline1),
+      displayMedium: scale(AppTextStyle.headline2),
+      displaySmall: scale(AppTextStyle.headline3),
+      headlineMedium: scale(AppTextStyle.headline4),
+      headlineSmall: scale(AppTextStyle.headline5),
+      titleLarge: scale(AppTextStyle.headline6),
+      titleMedium: scale(AppTextStyle.subtitle1),
+      titleSmall: scale(AppTextStyle.subtitle2),
+      bodyLarge: scale(AppTextStyle.bodyText1),
+      bodyMedium: scale(AppTextStyle.bodyText2),
+      bodySmall: scale(AppTextStyle.caption),
+      labelSmall: scale(AppTextStyle.overline),
+      labelLarge: scale(AppTextStyle.button),
     );
   }
 
   static AppBarTheme get _appBarTheme {
     return AppBarTheme(
-      color: AppColors.primary,
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.white,
       titleTextStyle: AppTextStyle.headline6,
     );
   }
@@ -162,6 +93,7 @@ class AppTheme {
           borderRadius: BorderRadius.all(Radius.circular(30)),
         ),
         backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.white,
         fixedSize: const Size(208, 54),
       ),
     );
@@ -191,8 +123,9 @@ class AppTheme {
     );
   }
 
-  static DialogTheme get _dialogTheme {
-    return DialogTheme(
+  static DialogThemeData get _dialogTheme {
+    return DialogThemeData(
+      backgroundColor: AppColors.black900,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
@@ -208,8 +141,8 @@ class AppTheme {
     );
   }
 
-  static TabBarTheme get _tabBarTheme {
-    return const TabBarTheme(
+  static TabBarThemeData get _tabBarTheme {
+    return const TabBarThemeData(
       indicator: UnderlineTabIndicator(
         borderSide: BorderSide(
           width: 2,
@@ -227,6 +160,14 @@ class AppTheme {
       space: 0,
       thickness: 1,
       color: AppColors.black25,
+    );
+  }
+
+  static SnackBarThemeData get _snackBarTheme {
+    return SnackBarThemeData(
+      backgroundColor: AppColors.black800,
+      contentTextStyle: AppTextStyle.bodyText2,
+      behavior: SnackBarBehavior.floating,
     );
   }
 }

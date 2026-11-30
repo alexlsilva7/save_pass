@@ -54,14 +54,24 @@ class SQlitePasswordRepository implements IPasswordRepository {
     return result.map((json) => PasswordModel.fromJson(json)).toList();
   }
 
+  static const _createProfileTable =
+      'CREATE TABLE IF NOT EXISTS profile(id INTEGER PRIMARY KEY, username TEXT, email TEXT, password TEXT)';
+
   static Future<Database> open() async {
     return openDatabase(
       'passwords.db',
-      version: 1,
-      onCreate: (db, version) {
-        return db.execute(
+      // Versão 2: adiciona a tabela "profile" (tela de perfil).
+      version: 2,
+      onCreate: (db, version) async {
+        await db.execute(
           'CREATE TABLE passwords(service_name TEXT PRIMARY KEY, username TEXT, password TEXT)',
         );
+        await db.execute(_createProfileTable);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute(_createProfileTable);
+        }
       },
     );
   }
